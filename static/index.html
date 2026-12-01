@@ -2,129 +2,263 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#B8860B" />
 <title>FelChat — AI Security Assistant</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 55 11v19c0 15-10 25-23 31C19 55 9 45 9 30V11z' fill='%23D4AF37'/%3E%3Cpath d='M21 21h22a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H31l-7 6v-6h-3a4 4 0 0 1-4-4V25a4 4 0 0 1 4-4z' fill='%23FBF3D5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
-<!-- Syntax highlighting -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <style>
   :root {
-    --gold: #D4AF37; --gold-deep: #B8860B; --gold-light: #F5E6A8; --gold-pale: #FBF3D5;
-    --ink: #2A1F0A; --ink-soft: #5C4A1F;
-    --green: #2E8B57; --green-light: #3FAE7A; --blue: #1E6FD9;
+    --gold: #D4AF37; --gold-deep: #B8860B; --gold-light: #F5E6A8; --gold-pale: #FBF3D5; --paper: #FFFAF0;
+    --ink: #2A1F0A; --ink-soft: #6B5724; --line: rgba(184,134,11,.35); --danger: #B3261E;
+    --col: 820px;
+    --pad: max(16px, calc((100% - var(--col)) / 2));
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   .hidden { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    min-height: 100vh;
-    background: radial-gradient(circle at 20% 20%, #FBF3D5 0%, transparent 50%), radial-gradient(circle at 80% 80%, #E8C766 0%, transparent 55%), linear-gradient(135deg, #F5E6A8 0%, #E8C766 40%, #D4AF37 75%, #B8860B 100%);
-    font-family: 'Inter', sans-serif; color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 24px; overflow: hidden;
+    min-height: 100dvh; font-family: 'Inter', system-ui, sans-serif; color: var(--ink);
+    background: radial-gradient(circle at 15% 10%, #FBF3D5 0%, transparent 55%), radial-gradient(circle at 85% 90%, #E8C766 0%, transparent 55%), #F5E6A8;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
   }
-  
-  /* Auth Card (unchanged) */
-  .card { position: relative; z-index: 2; width: 100%; max-width: 420px; background: linear-gradient(160deg, #FBF3D5 0%, #F5E6A8 55%, #E8C766 100%); border: 1px solid rgba(184,134,11,0.45); border-radius: 24px; padding: 48px 40px 40px; box-shadow: 0 30px 70px rgba(90,60,0,0.35); }
-  .logo-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 36px; }
-  .logo { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #FBF3D5 70%, #F5E6A8 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #D4AF37, 0 0 0 5px #B8860B; }
-  .logo svg { width: 62px; height: 62px; }
-  .brand { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin-top: 20px; color: var(--ink); }
-  .tagline { font-size: 12px; color: var(--ink-soft); letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; }
-  .field { margin-bottom: 20px; }
-  .field label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--ink-soft); margin-bottom: 8px; }
-  .field input { width: 100%; background: rgba(255,255,255,0.65); border: 1.5px solid rgba(184,134,11,0.4); border-radius: 12px; padding: 14px 16px; color: var(--ink); outline: none; }
-  .btn-group { display: flex; gap: 12px; margin-top: 20px; }
-  .btn { flex: 1; padding: 16px; border: none; border-radius: 14px; background: linear-gradient(135deg, #3FAE7A 0%, #2E8B57 40%, #1E6FD9 100%); color: white; font-weight: 700; text-transform: uppercase; cursor: pointer; }
-  .btn.secondary { background: transparent; color: var(--ink); border: 2px solid var(--gold-deep); }
-  .error { color: #d93025; font-weight: 600; font-size: 13px; text-align: center; margin-top: 15px; }
+  :focus-visible { outline: 3px solid var(--gold-deep); outline-offset: 2px; }
+  .logo-mark { display: block; width: 100%; height: 100%; }
 
-  /* Chat Screen */
-  .chat-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--gold-pale); display: flex; flex-direction: column; z-index: 10; }
-  .chat-header { padding: 15px 20px; background: linear-gradient(135deg, #FBF3D5 0%, #F5E6A8 100%); border-bottom: 2px solid var(--gold-deep); display: flex; justify-content: space-between; align-items: center; }
-  .chat-header h2 { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--ink); }
-  .header-actions { display: flex; gap: 10px; }
-  .header-actions button { background: transparent; border: 2px solid var(--gold-deep); padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; color: var(--ink); }
-  
-  .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; background: #fffaf0; }
-  
-  /* NEW: Suggested Prompts */
-  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .suggestion-chip { background: white; border: 1.5px solid var(--gold); color: var(--ink); padding: 8px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: 0.2s; font-weight: 500; }
-  .suggestion-chip:hover { background: var(--gold-light); transform: translateY(-1px); }
+  /* ---------- Auth ---------- */
+  .card { width: 100%; max-width: 420px; background: linear-gradient(160deg, var(--gold-pale), #F5E6A8 70%, #EBCF74); border: 1px solid var(--line); border-radius: 24px; padding: 36px 32px; box-shadow: 0 24px 60px rgba(90,60,5,.2); }
+  .logo-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 26px; }
+  .logo { width: 84px; height: 84px; filter: drop-shadow(0 6px 10px rgba(120,80,0,.3)); }
+  .brand { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin-top: 12px; }
+  .tagline { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+  .auth-title { font-size: 18px; font-weight: 600; text-align: center; margin-bottom: 20px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-bottom: 6px; }
+  .field input { width: 100%; font: inherit; font-size: 16px; background: rgba(255,255,255,.75); border: 1.5px solid rgba(184,134,11,.45); border-radius: 10px; padding: 12px 14px; color: var(--ink); }
+  .field input:focus { outline: none; border-color: var(--gold-deep); box-shadow: 0 0 0 3px rgba(212,175,55,.35); }
+  .btn-group { margin-top: 22px; display: flex; }
+  .btn { flex: 1; font: inherit; font-weight: 600; font-size: 16px; padding: 14px; border: none; border-radius: 12px; cursor: pointer; color: var(--ink); background: linear-gradient(135deg, #E4C65A, #C79A1B 60%, #B8860B); box-shadow: 0 4px 12px rgba(150,100,0,.3); }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .auth-switch { text-align: center; margin-top: 18px; font-size: 14px; color: var(--ink-soft); }
+  .auth-switch a { color: var(--ink); font-weight: 600; }
+  .error { color: var(--danger); font-weight: 600; font-size: 14px; text-align: center; margin-top: 14px; min-height: 1px; }
 
-  /* NEW: Messages with Avatars */
-  .message-row { display: flex; gap: 10px; max-width: 90%; }
-  .message-row.user { align-self: flex-end; flex-direction: row-reverse; }
-  .avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; flex-shrink: 0; }
-  .avatar.assistant { background: linear-gradient(135deg, #D4AF37, #B8860B); color: white; }
-  .avatar.user { background: linear-gradient(135deg, #3FAE7A, #1E6FD9); color: white; }
-  .message { padding: 12px 16px; border-radius: 16px; font-size: 15px; line-height: 1.5; box-shadow: 0 2px 5px rgba(0,0,0,0.05); word-wrap: break-word; }
-  .message.assistant { background: #ffffff; border: 1px solid var(--gold-light); color: var(--ink); border-top-left-radius: 4px; }
-  .message.user { background: linear-gradient(135deg, #3FAE7A 0%, #1E6FD9 100%); color: #fff; border-top-right-radius: 4px; }
+  /* ---------- Chat shell ---------- */
+  .chat-container { position: fixed; inset: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--paper); z-index: 10; }
+  .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(10px, env(safe-area-inset-top)) var(--pad) 10px; background: linear-gradient(135deg, var(--gold-pale), var(--gold-light)); border-bottom: 1px solid var(--line); }
+  .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .header-logo { width: 34px; height: 34px; flex-shrink: 0; }
+  .header-brand h2 { font-family: 'Playfair Display', serif; font-size: 22px; line-height: 1; }
+  .header-brand small { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
+  .header-actions { display: flex; gap: 8px; }
+  .header-actions button { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: transparent; border: 1.5px solid rgba(184,134,11,.55); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  .header-actions button:hover { background: rgba(255,255,255,.6); }
+  .header-actions svg { width: 18px; height: 18px; flex-shrink: 0; }
 
-  /* NEW: Typing Indicator */
-  .typing-indicator { display: flex; gap: 4px; padding: 8px 4px; }
-  .typing-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-soft); animation: bounce 1.4s infinite; }
-  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+  .chat-main { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+  .welcome { position: absolute; inset: 0 var(--pad) auto; padding-top: clamp(24px, 9vh, 90px); text-align: center; pointer-events: none; }
+  .chat-main:has(.message-row) .welcome { display: none; }
+  .welcome > * { pointer-events: auto; }
+  .welcome .logo { width: 72px; height: 72px; margin: 0 auto 14px; }
+  .welcome h1 { font-family: 'Playfair Display', serif; font-size: clamp(24px, 4vw, 32px); line-height: 1.2; }
+  .welcome p { color: var(--ink-soft); margin: 8px auto 22px; max-width: 46ch; line-height: 1.5; }
+  .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 520px; margin: 0 auto; }
+  .chip { font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); background: #fff; border: 1.5px solid var(--gold); border-radius: 12px; padding: 12px 14px; cursor: pointer; text-align: left; }
+  .chip:hover { background: var(--gold-light); }
 
-  /* NEW: Code block copy button */
-  pre { position: relative; }
-  .copy-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
-  .copy-btn:hover { background: rgba(255,255,255,0.2); }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 22px var(--pad); display: flex; flex-direction: column; gap: 18px; overscroll-behavior: contain; }
 
-  .chat-footer { padding: 15px 20px; background: #ffffff; border-top: 2px solid var(--gold-light); display: flex; gap: 10px; align-items: center; }
-  .chat-footer input { flex: 1; padding: 12px 18px; border: 2px solid var(--gold-light); border-radius: 30px; font-size: 16px; outline: none; background: #fffaf0; height: 48px; }
-  .chat-footer button { height: 48px; padding: 0 24px; background: linear-gradient(135deg, #3FAE7A 0%, #1E6FD9 100%); color: white; border: none; border-radius: 30px; font-weight: 700; cursor: pointer; }
+  /* ---------- Messages ---------- */
+  .message-row { display: flex; gap: 10px; max-width: 100%; }
+  .message-row.user { align-self: flex-end; justify-content: flex-end; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+  .avatar.assistant { background: linear-gradient(135deg, #E4C65A, #B8860B); color: var(--ink); }
+  .avatar.user { display: none; }
+  .message { padding: 11px 15px; border-radius: 18px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; min-width: 0; }
+  .message.assistant { background: #fff; border: 1px solid var(--line); border-top-left-radius: 5px; max-width: calc(100% - 40px); }
+  .message.user { background: var(--ink); color: var(--gold-pale); border-top-right-radius: 5px; max-width: 82%; white-space: pre-wrap; }
+  .message > * + * { margin-top: 10px; }
+  .message h1, .message h2, .message h3 { font-family: 'Playfair Display', serif; line-height: 1.25; margin-top: 16px; }
+  .message h1 { font-size: 20px; } .message h2 { font-size: 18px; } .message h3 { font-size: 16px; }
+  .message ul, .message ol { padding-left: 22px; }
+  .message li + li { margin-top: 4px; }
+  .message a { color: #8A5E00; }
+  .message hr { border: none; border-top: 1px solid var(--line); }
+  .message blockquote { border-left: 3px solid var(--gold); padding-left: 12px; color: var(--ink-soft); }
+  .message table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14px; }
+  .message th, .message td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .message th { background: var(--gold-pale); }
+  .message code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88em; background: rgba(184,134,11,.12); padding: 1px 5px; border-radius: 5px; }
+  .message pre { position: relative; background: #1F1707; color: #F5E6A8; padding: 14px; border-radius: 12px; overflow-x: auto; }
+  .message pre code { background: transparent; padding: 0; font-size: 13px; }
+  .message pre code.hljs { background: transparent; padding: 0; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; font: inherit; font-size: 12px; color: #F5E6A8; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); padding: 3px 9px; border-radius: 6px; cursor: pointer; }
+  .copy-btn:hover { background: rgba(255,255,255,.2); }
+  .typing-indicator { display: flex; gap: 5px; padding: 8px 4px; }
+  .typing-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-deep); animation: bounce 1.4s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: .2s; } .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+  /* ---------- Composer ---------- */
+  .chat-footer { padding: 10px var(--pad) max(12px, env(safe-area-inset-bottom)); background: linear-gradient(to top, #fff 70%, rgba(255,255,255,0)); }
+  .composer { display: flex; align-items: flex-end; gap: 8px; background: #fff; border: 1.5px solid rgba(184,134,11,.5); border-radius: 22px; padding: 6px 6px 6px 16px; box-shadow: 0 4px 18px rgba(120,80,0,.1); }
+  .composer:focus-within { border-color: var(--gold-deep); box-shadow: 0 0 0 3px rgba(212,175,55,.3); }
+  .composer textarea { flex: 1; font: inherit; font-size: 16px; line-height: 1.45; color: var(--ink); border: none; outline: none; resize: none; background: transparent; padding: 9px 0; max-height: 160px; }
+  #btn-send { width: 42px; height: 42px; flex-shrink: 0; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ink); background: linear-gradient(135deg, #E4C65A, #B8860B); }
+  #btn-send svg { width: 20px; height: 20px; }
+  #btn-send:disabled { opacity: .45; cursor: not-allowed; }
+  .hint { text-align: center; font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+
+  .web-toggle { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-soft); background: transparent; border: 1.5px solid rgba(184,134,11,.4); border-radius: 21px; cursor: pointer; flex-shrink: 0; }
+  .web-toggle svg { width: 18px; height: 18px; }
+  .web-toggle:hover { background: var(--gold-pale); }
+  .web-toggle[aria-pressed="true"] { color: var(--ink); background: linear-gradient(135deg, #F3DA78, #D4AF37); border-color: var(--gold-deep); }
+
+  @media (max-width: 560px) {
+    .card { padding: 28px 22px; }
+    .header-actions .label, .header-brand small { display: none; }
+    .header-actions button { padding: 9px; }
+    .chips { grid-template-columns: 1fr; }
+    .message.user { max-width: 90%; }
+    .hint { display: none; }
+    .web-toggle .label { display: none; }
+    .web-toggle { width: 42px; padding: 0; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .typing-dot { animation: none; } * { scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-  <!-- AUTH CARD (unchanged) -->
+  <!-- Shared logo: shield + chat bubble = secure conversation -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F3DA78"/><stop offset=".55" stop-color="#D4AF37"/><stop offset="1" stop-color="#9A6B0A"/>
+      </linearGradient>
+      <symbol id="logo" viewBox="0 0 64 64">
+        <path d="M32 3 55 11v19c0 15-10 25-23 31C19 55 9 45 9 30V11z" fill="url(#lg)"/>
+        <path d="M32 3 55 11v19c0 15-10 25-23 31C19 55 9 45 9 30V11z" fill="none" stroke="#7A5200" stroke-opacity=".35" stroke-width="1.5"/>
+        <path d="M21 21h22a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H31l-7 6v-6h-3a4 4 0 0 1-4-4V25a4 4 0 0 1 4-4z" fill="#FBF3D5"/>
+        <circle cx="26" cy="31" r="2.2" fill="#2A1F0A"/><circle cx="32" cy="31" r="2.2" fill="#2A1F0A"/><circle cx="38" cy="31" r="2.2" fill="#2A1F0A"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- AUTH -->
   <div class="card" id="auth-container">
     <div class="logo-wrap">
-      <div class="logo"><svg viewBox="0 0 64 64" fill="none"><path d="M14 10h36a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H32l-8 8v-8h-10a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z" fill="url(#bubbleFill)" stroke="url(#gbGrad)" stroke-width="2.5"/><path d="M24 22h18M24 30h13M24 38h9" stroke="#F5E6A8" stroke-width="4.5" stroke-linecap="round"/></svg></div>
+      <div class="logo"><svg class="logo-mark" aria-hidden="true"><use href="#logo"/></svg></div>
       <div class="brand">FelChat</div>
-      <div class="tagline">Conversations, Refined</div>
+      <div class="tagline">AI security assistant</div>
     </div>
-    <form id="auth-form">
-      <div class="field"><label for="email">Email</label><input type="email" id="email" placeholder="you@example.com" required /></div>
-      <div class="field"><label for="password">Password</label><input type="password" id="password" placeholder="••••••••" required /></div>
-      <div class="btn-group">
-        <button type="button" id="btn-login" class="btn">Sign In</button>
-        <button type="button" id="btn-register" class="btn secondary">Register</button>
-      </div>
-      <p id="auth-error" class="error"></p>
+    <div class="auth-title" id="auth-title">Sign in</div>
+
+    <form id="login-form" autocomplete="on">
+      <div class="field"><label for="login-email">Email</label><input type="email" id="login-email" name="email" autocomplete="username" placeholder="you@example.com" required /></div>
+      <div class="field"><label for="login-password">Password</label><input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Your password" required /></div>
+      <div class="btn-group"><button type="submit" id="btn-login" class="btn">Sign in</button></div>
+      <p class="auth-switch">New here? <a href="#" id="show-register">Create an account</a></p>
     </form>
+
+    <form id="register-form" class="hidden" autocomplete="on">
+      <div class="field"><label for="reg-email">Email</label><input type="email" id="reg-email" name="email" autocomplete="username" placeholder="you@example.com" required /></div>
+      <div class="field"><label for="reg-password">Password</label><input type="password" id="reg-password" name="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required /></div>
+      <div class="field"><label for="reg-confirm">Confirm password</label><input type="password" id="reg-confirm" autocomplete="new-password" minlength="8" placeholder="Repeat password" required /></div>
+      <div class="btn-group"><button type="submit" id="btn-register" class="btn">Create account</button></div>
+      <p class="auth-switch">Already registered? <a href="#" id="show-login">Sign in</a></p>
+    </form>
+
+    <p id="auth-error" class="error" role="alert"></p>
   </div>
 
-  <!-- CHAT SCREEN -->
+  <!-- CHAT -->
   <div class="chat-container hidden" id="chat-container">
-    <div class="chat-header">
-      <h2>FelChat</h2>
+    <header class="chat-header">
+      <div class="header-brand">
+        <div class="header-logo"><svg class="logo-mark" aria-hidden="true"><use href="#logo"/></svg></div>
+        <div><h2>FelChat</h2><small>AI security assistant</small></div>
+      </div>
       <div class="header-actions">
-        <button id="btn-upload">📄 Upload Log</button>
-        <button id="btn-logout">Logout</button>
+        <button id="btn-upload" type="button" aria-label="Upload a log file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>
+          <span class="label">Upload log</span>
+        </button>
+        <button id="btn-logout" type="button" aria-label="Log out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span class="label">Log out</span>
+        </button>
       </div>
-    </div>
-    <div class="chat-messages" id="chat-messages">
-      <!-- Suggested Prompts -->
-      <div class="suggestions">
-        <div class="suggestion-chip" onclick="document.getElementById('chat-input').value='Explain Log4Shell'; document.getElementById('btn-send').click();">Explain Log4Shell</div>
-        <div class="suggestion-chip" onclick="document.getElementById('chat-input').value='What projects has Felix built?'; document.getElementById('btn-send').click();">Felix's Portfolio</div>
-        <div class="suggestion-chip" onclick="document.getElementById('chat-input').value='What is a SIEM?'; document.getElementById('btn-send').click();">What is a SIEM?</div>
+    </header>
+
+    <main class="chat-main">
+      <section class="welcome" aria-label="Get started">
+        <div class="logo"><svg class="logo-mark" aria-hidden="true"><use href="#logo"/></svg></div>
+        <h1>What are we investigating today?</h1>
+        <p>Ask about a CVE or an attack technique, or upload an auth or web log for analysis.</p>
+        <div class="chips">
+          <button type="button" class="chip" data-q="Explain Log4Shell">Explain Log4Shell</button>
+          <button type="button" class="chip" data-q="What is a SIEM?">What is a SIEM?</button>
+          <button type="button" class="chip" data-q="What projects has Felix built?">Felix's portfolio</button>
+          <button type="button" class="chip" id="chip-upload">Analyze a log file</button>
+        </div>
+      </section>
+      <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+    </main>
+
+    <footer class="chat-footer">
+      <div class="composer">
+        <textarea id="chat-input" rows="1" placeholder="Ask about a CVE, a technique, or a log…" autocomplete="off" aria-label="Message"></textarea>
+        <button id="web-toggle" type="button" class="web-toggle" aria-pressed="false" title="Search the web for current information">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 4 5.7 4 9s-1.4 6.3-4 9c-2.6-2.7-4-5.7-4-9s1.4-6.3 4-9z"/></svg>
+          <span class="label">Search the web</span>
+        </button>
+        <button id="btn-send" type="button" aria-label="Send message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
       </div>
-    </div>
-    <div class="chat-footer">
-      <input type="text" id="chat-input" placeholder="Type your message..." autocomplete="off">
-      <button id="btn-send">Send</button>
-    </div>
+      <p class="hint">Built by Felix Otieno. Enter to send, Shift+Enter for a new line. Verify security-critical details.</p>
+    </footer>
   </div>
 
   <script src="/static/js/auth.js"></script>
   <script src="/static/js/chat.js"></script>
+  <script>
+    (function () {
+      const input = document.getElementById('chat-input');
+      const send = document.getElementById('btn-send');
+      const fit = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
+      input.addEventListener('input', fit);
+      send.addEventListener('click', () => setTimeout(fit, 0));
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') setTimeout(fit, 0); });
+      document.querySelectorAll('[data-q]').forEach((b) =>
+        b.addEventListener('click', () => { input.value = b.dataset.q; send.click(); }));
+      const up = document.getElementById('chip-upload');
+      if (up) up.addEventListener('click', () => document.getElementById('btn-upload').click());
+    })();
+  </script>
+  <script>
+    (function () {
+      const t = document.getElementById('web-toggle');
+      const input = document.getElementById('chat-input');
+      const base = input.placeholder;
+      function apply(on) {
+        window.webSearchOn = on;
+        t.setAttribute('aria-pressed', String(on));
+        input.placeholder = on ? 'Search the web and answer\u2026' : base;
+        try { localStorage.setItem('felchat-web', on ? '1' : '0'); } catch (e) {}
+      }
+      let saved = false;
+      try { saved = localStorage.getItem('felchat-web') === '1'; } catch (e) {}
+      apply(saved);
+      t.addEventListener('click', () => apply(!window.webSearchOn));
+    })();
+  </script>
 </body>
 </html>

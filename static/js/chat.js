@@ -74,7 +74,7 @@ async function sendMessage() {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: text, history: historyToSend })
+            body: JSON.stringify({ message: text, history: historyToSend, web_search: window.webSearchOn === true })
         });
 
         // FIX: Cleanup typing dots on 401

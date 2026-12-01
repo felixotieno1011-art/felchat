@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
 from app.auth.dependencies import get_current_user
 from app.auth.models import User
 from app.logs.service import analyze_log_file
+from app.account.service import record_activity
 from app.clients.llm.groq import llm_client
 import logging
 
@@ -66,6 +67,15 @@ async def analyze_log(
 
     try:
         ai_analysis = await llm_client.chat(messages)
+
+        user_id = getattr(current_user, "id", None)
+        if user_id is not None:
+            await record_activity(
+                user_id,
+                "log",
+                f"Log analysis: {file.filename}",
+                f"Findings: {report}\n\nSummary: {ai_analysis}",
+            )
 
         return {
             "report": report,
