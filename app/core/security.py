@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import uuid
 
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -20,7 +21,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 def create_access_token(subject: str, expires_minutes: int | None = None) -> str:
     minutes = expires_minutes if expires_minutes is not None else settings.JWT_EXPIRE_MINUTES
     expire = datetime.now(timezone.utc) + timedelta(minutes=minutes)
-    payload = {"sub": subject, "exp": expire}
+    payload = {"sub": subject, "exp": expire, "jti": str(uuid.uuid4())}
     return jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
 
 

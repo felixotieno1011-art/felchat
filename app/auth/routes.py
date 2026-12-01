@@ -2,9 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
 from app.core.db import get_db
-from app.core.security import create_access_token
+from app.core.security import create_access_token, decode_access_token
 from app.core.config import settings
 from app.security.ratelimit import check_rate_limit
+from app.security.token_revocation import revoke_token
 from app.auth.schemas import RegisterIn, LoginIn
 from app.auth.service import create_user, authenticate
 from app.auth.dependencies import get_current_user
@@ -25,8 +26,6 @@ async def register(payload: RegisterIn, request: Request, response: Response, db
     client_ip = request.client.host
     await check_rate_limit(f"auth:{client_ip}", limit=5, window=300)
     
-    if len(payload.password) < 8:
-        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
     try:
         user = await create_user(db, payload.email, payload.password)
     except IntegrityError:
@@ -48,8 +47,43 @@ async def login(payload: LoginIn, request: Request, response: Response, db: Asyn
     return {"message": "Logged in successfully"}
 
 @router.post("/logout")
-async def logout(response: Response):
-    response.delete_cookie("access_token")
+async def logout(
+    request: Request,
+    response: Response,
+    current_user: User = Depends(get_current_user),
+):
+    cookie_token = request.cookies.get("access_token", "")
+    token = cookie_token.removeprefix("Bearer ").strip()
+
+    try:
+        payload = decode_access_token(token)
+        jti = payload.get("jti")
+        expires_at = payload.get("exp")
+
+        if (
+            not isinstance(jti, str)
+            or not jti
+            or not isinstance(expires_at, (int, float))
+            or isinstance(expires_at, bool)
+        ):
+            raise ValueError("Invalid token claims")
+
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authentication credentials",
+        )
+
+    await revoke_token(jti, int(expires_at))
+
+    response.delete_cookie(
+        key="access_token",
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=settings.ENVIRONMENT == "production",
+    )
+
     return {"message": "Logged out"}
 
 @router.get("/me")
