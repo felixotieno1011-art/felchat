@@ -177,3 +177,12 @@ if (btnUpload) {
         fileInput.value = ''; // FIX: Always reset
     });
 }
+
+// Wipe chat state when the session ends (called from auth.js)
+window.clearChatState = () => {
+    conversationHistory = [];
+    chatMessages.innerHTML = '';
+    chatInput.value = '';
+    isGenerating = false;
+    btnSend.disabled = false;
+};

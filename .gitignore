@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .env
 .env.*
+!.env.example
 .venv/
 venv/
 .pytest_cache/
@@ -10,5 +11,5 @@ venv/
 .DS_Store
 .idea/
 *.log
-*.txt
+!tests/fixtures/*.log
 cookie.txt

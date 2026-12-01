@@ -70,6 +70,7 @@ function showChat() {
 }
 
 function showAuth() {
+    if (window.clearChatState) window.clearChatState();
     authContainer.classList.remove('hidden');
     chatContainer.classList.add('hidden');
 }
