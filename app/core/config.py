@@ -1,3 +1,5 @@
+import re
+
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -22,10 +24,13 @@ class Settings(BaseSettings):
     @field_validator("DATABASE_URL")
     @classmethod
     def use_asyncpg_driver(cls, v: str) -> str:
-        # Render supplies postgres:// or postgresql://; SQLAlchemy async needs asyncpg
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
-                return "postgresql+asyncpg://" + v[len(prefix):]
+                v = "postgresql+asyncpg://" + v[len(prefix):]
+                break
+        # asyncpg uses ssl=require, not sslmode=require (Neon/Supabase URLs)
+        v = v.replace("sslmode=", "ssl=")
+        v = re.sub(r"[&?]channel_binding=[^&]*", "", v)
         return v
 
     @model_validator(mode="after")

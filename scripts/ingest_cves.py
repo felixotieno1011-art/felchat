@@ -5,7 +5,7 @@ import asyncio
 import datetime
 import httpx
 from sqlalchemy import delete
-from sentence_transformers import SentenceTransformer
+from app.clients.embeddings.hf import embed_sync
 from app.core.db import SessionLocal
 from app.rag.models import Document
 
@@ -32,8 +32,6 @@ async def main():
         return
     print(f"   Found {len(vulns)} recent CVEs.")
 
-    print("2. Loading local embedding model...")
-    model = SentenceTransformer("BAAI/bge-small-en-v1.5")
 
     print("3. Embedding...")
     docs = []
@@ -42,7 +40,7 @@ async def main():
         cve_id = cve["id"]
         desc = next((d["value"] for d in cve["descriptions"] if d["lang"] == "en"), "No description.")
         try:
-            vector = model.encode(desc).tolist()
+            vector = embed_sync(desc)
             docs.append(Document(source="NVD", title=cve_id, chunk_text=desc, embedding=vector))
         except Exception as e:
             print(f"   Skipping {cve_id}: {e}")

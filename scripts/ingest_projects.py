@@ -4,7 +4,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import asyncio
 import httpx
 from sqlalchemy import delete
-from sentence_transformers import SentenceTransformer
+from app.clients.embeddings.hf import embed_sync
 from app.core.db import SessionLocal
 from app.rag.models import Document
 
@@ -27,8 +27,6 @@ def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200):
     return chunks
 
 async def main():
-    print("1. Loading local embedding model...")
-    model = SentenceTransformer('BAAI/bge-small-en-v1.5')
 
     print("2. Cleaning up old project data...")
     async with SessionLocal() as db:
@@ -47,7 +45,7 @@ async def main():
                     chunks = chunk_text(res.text)
                     
                     for chunk in chunks:
-                        vector = model.encode(chunk).tolist()
+                        vector = embed_sync(chunk)
                         doc = Document(
                             source="Portfolio",
                             title=repo.split('/')[-1],

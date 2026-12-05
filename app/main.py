@@ -13,19 +13,12 @@ import logging
 logger = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Preload RAG model at startup (prevents freeze on first request)
-    logger.info("Preloading RAG embedding model...")
-    try:
-        from app.rag.service import get_model
-        get_model()
-        logger.info("RAG model loaded successfully.")
-    except Exception as e:
-        logger.error(f"RAG model failed to load: {e}")
-
     yield
     await close_redis()
+
 
 app = FastAPI(title="FelChat API", version="1.0.0", lifespan=lifespan)
 
@@ -34,11 +27,14 @@ app.include_router(chat_router)
 app.include_router(logs_router)
 app.include_router(account_router)
 
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
 
+
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
 
 @app.get("/")
 async def serve_index():
