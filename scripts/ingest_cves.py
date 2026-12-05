@@ -5,7 +5,7 @@ import asyncio
 import datetime
 import httpx
 from sqlalchemy import delete
-from app.clients.embeddings.hf import embed_sync
+from app.clients.embeddings.local import embed_sync
 from app.core.db import SessionLocal
 from app.rag.models import Document
 

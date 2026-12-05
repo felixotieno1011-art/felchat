@@ -3,7 +3,7 @@ import logging
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.rag.models import Document
-from app.clients.embeddings.hf import embed_async
+from app.clients.embeddings.local import embed_async
 
 logger = logging.getLogger(__name__)
 
