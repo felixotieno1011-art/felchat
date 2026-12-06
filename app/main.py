@@ -49,3 +49,8 @@ async def manifest():
 @app.get("/sw.js")
 async def service_worker():
     return FileResponse(str(BASE_DIR / "static" / "sw.js"), media_type="application/javascript")
+
+
+@app.get("/.well-known/assetlinks.json")
+async def assetlinks():
+    return FileResponse(str(BASE_DIR / "static" / "assetlinks.json"), media_type="application/json")
