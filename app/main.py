@@ -39,3 +39,13 @@ app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="stat
 @app.get("/")
 async def serve_index():
     return FileResponse(str(BASE_DIR / "static" / "index.html"))
+
+
+@app.get("/manifest.json")
+async def manifest():
+    return FileResponse(str(BASE_DIR / "static" / "manifest.json"), media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+async def service_worker():
+    return FileResponse(str(BASE_DIR / "static" / "sw.js"), media_type="application/javascript")

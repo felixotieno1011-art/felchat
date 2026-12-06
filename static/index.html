@@ -134,6 +134,8 @@
   }
   @media (prefers-reduced-motion: reduce) { .typing-dot { animation: none; } * { scroll-behavior: auto !important; } }
 </style>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
 </head>
 <body>
   <!-- Shared logo: shield + chat bubble = secure conversation -->
@@ -260,5 +262,6 @@
       t.addEventListener('click', () => apply(!window.webSearchOn));
     })();
   </script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
 </body>
 </html>
