@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.onrender.felchat_1.twa",
+    "sha256_cert_fingerprints": ["A6:DF:30:7D:AE:64:29:30:41:4A:D7:44:C2:8D:73:80:53:B4:5D:4E:BB:BE:E0:1C:91:9B:C9:1E:DE:75:D8:87"]
+  }
+}]
