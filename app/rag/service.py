@@ -18,7 +18,7 @@ async def retrieve_context(query: str, db: AsyncSession, limit: int = 3) -> str:
         doc = result.scalars().first()
         if doc:
             return f"[{doc.title}]: {doc.chunk_text}"
-        return f"No details found for {cve_id} in the database."
+        return f"{cve_id} is not in the local CVE database (it only holds a limited recent subset)."
 
     # Skip RAG for very short messages (like "hi", "ok")
     if len(query.strip()) < 5:
@@ -47,4 +47,5 @@ async def retrieve_context(query: str, db: AsyncSession, limit: int = 3) -> str:
         return context
     except Exception as e:
         logger.error(f"RAG Error: {e}")
+        await db.rollback()
         return ""

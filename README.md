@@ -15,16 +15,16 @@ Built from scratch by Felix Otieno as a portfolio project to demonstrate experti
 - **Custom Premium UI:** A responsive, gold-themed interface built with vanilla HTML/CSS/JS.
 
 ## 🛠️ Tech Stack
-- **Backend:** Python 3.14, FastAPI, SQLAlchemy (Async), Alembic
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy (Async), Alembic
 - **Database:** PostgreSQL 16 + `pgvector`
 - **Cache:** Redis
-- **AI / NLP:** Groq API (LLM), Hugging Face `sentence-transformers` (Embeddings)
+- **AI / NLP:** Groq API (LLM), fastembed with `BAAI/bge-small-en-v1.5` (Embeddings)
 - **Frontend:** HTML5, CSS3, Vanilla JavaScript (with `marked.js` for Markdown)
 
 ## 🏗️ Architecture
 1. **Frontend:** User sends a message via HTTP POST (JSON).
 2. **WAF:** Checks for prompt injection patterns and rate limits (Redis).
-3. **RAG Pipeline:** Converts the query to a vector using Hugging Face, searches Postgres (`pgvector`) for relevant CVEs, and builds a context prompt.
+3. **RAG Pipeline:** Converts the query to a vector using fastembed, searches Postgres (`pgvector`) for relevant CVEs, and builds a context prompt.
 4. **LLM:** Groq generates the final response using the context.
 5. **Logs:** Uploaded files are scanned locally by Python rules, and the summary is sent to Groq for AI analysis.
 
@@ -49,3 +49,5 @@ python scripts/ingest_cves.py
 
 # Start the server
 uvicorn app.main:app --reload
+
+```

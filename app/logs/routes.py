@@ -4,6 +4,7 @@ from app.auth.models import User
 from app.logs.service import analyze_log_file
 from app.account.service import record_activity
 from app.clients.llm.groq import llm_client
+from app.security.ratelimit import check_rate_limit
 import logging
 
 logger = logging.getLogger(__name__)
@@ -13,7 +14,11 @@ MAX_FILE_SIZE = 5 * 1024 * 1024
 CHUNK_SIZE = 64 * 1024
 
 
-@router.post("/analyze")
+async def log_rate_limit(current_user: User = Depends(get_current_user)):
+    await check_rate_limit(f"logs:{current_user.id}", limit=5, window=300)
+
+
+@router.post("/analyze", dependencies=[Depends(log_rate_limit)])
 async def analyze_log(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),

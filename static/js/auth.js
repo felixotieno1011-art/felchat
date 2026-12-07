@@ -5,7 +5,8 @@ const authTitle = document.getElementById('auth-title');
 const loginForm = document.getElementById('login-form');
 const registerForm = document.getElementById('register-form');
 
-// On page load, check if the session cookie is still valid
+// The auth card starts hidden in the HTML, so there is no login-screen flash
+// while we check whether the session cookie is still valid.
 async function checkSession() {
     try {
         const res = await fetch('/auth/me', { credentials: 'include' });
@@ -83,17 +84,30 @@ registerForm.addEventListener('submit', (e) => {
         document.getElementById('btn-register'));
 });
 
-// Logout: destroys the HttpOnly cookie on the server
+// Logout: only leave the chat once the server confirms the token was revoked.
 document.getElementById('btn-logout').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-logout');
+    btn.disabled = true;
     try {
-        await fetch('/auth/logout', { method: 'POST', credentials: 'include' });
-    } catch (e) {}
-    showAuth();
+        const res = await fetch('/auth/logout', { method: 'POST', credentials: 'include' });
+        // 401 means the session was already gone, which is fine.
+        if (res.ok || res.status === 401) {
+            if (window.clearDraft) window.clearDraft();
+            showAuth();
+        } else {
+            alert('Could not log out securely. Please try again.');
+        }
+    } catch (e) {
+        alert('Could not reach the server to log out. Please try again.');
+    } finally {
+        btn.disabled = false;
+    }
 });
 
 function showChat() {
     authContainer.classList.add('hidden');
     chatContainer.classList.remove('hidden');
+    if (window.restoreDraft) window.restoreDraft();
 }
 
 function showAuth() {

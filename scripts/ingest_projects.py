@@ -13,51 +13,52 @@ REPOS = [
     "felixotieno1011-art/cloud-native-siem",
     "felixotieno1011-art/recon-platform",
     "felixotieno1011-art/honeypot-factory",
-    "felixotieno1011-art/felchat"
+    "felixotieno1011-art/felchat",
 ]
 
+
 def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200):
-    """Splits text into overlapping chunks so we don't cut mid-sentence."""
     chunks = []
     start = 0
     while start < len(text):
         end = start + chunk_size
         chunks.append(text[start:end])
+        if end >= len(text):
+            break
         start = end - overlap
     return chunks
 
+
 async def main():
-
-    print("2. Cleaning up old project data...")
-    async with SessionLocal() as db:
-        await db.execute(delete(Document).where(Document.source == "Portfolio"))
-        await db.commit()
-
-    print("3. Fetching Project READMEs from GitHub...")
+    print("1. Fetching project READMEs from GitHub...")
+    docs = []
     async with httpx.AsyncClient(timeout=30.0) as client:
-        async with SessionLocal() as db:
-            for repo in REPOS:
-                url = f"https://raw.githubusercontent.com/{repo}/main/README.md"
-                res = await client.get(url)
-                
-                if res.status_code == 200:
-                    print(f"   Fetched {repo}")
-                    chunks = chunk_text(res.text)
-                    
-                    for chunk in chunks:
-                        vector = embed_sync(chunk)
-                        doc = Document(
-                            source="Portfolio",
-                            title=repo.split('/')[-1],
-                            chunk_text=chunk,
-                            embedding=vector
-                        )
-                        db.add(doc)
-                else:
-                    print(f"   Could not fetch {repo}")
-            
-            await db.commit()
-    print("✅ Portfolio projects successfully ingested with overlap!")
+        for repo in REPOS:
+            url = f"https://raw.githubusercontent.com/{repo}/main/README.md"
+            res = await client.get(url)
+            if res.status_code != 200:
+                print(f"   Could not fetch {repo} ({res.status_code})")
+                continue
+            print(f"   Fetched {repo}")
+            for chunk in chunk_text(res.text):
+                docs.append(Document(
+                    source="Portfolio",
+                    title=repo.split("/")[-1],
+                    chunk_text=chunk,
+                    embedding=embed_sync(chunk),
+                ))
+
+    if not docs:
+        print("   Nothing fetched. Existing portfolio data left untouched.")
+        return
+
+    print("2. Swapping data (single transaction)...")
+    async with SessionLocal() as db:
+        async with db.begin():
+            await db.execute(delete(Document).where(Document.source == "Portfolio"))
+            db.add_all(docs)
+    print(f"✅ Ingested {len(docs)} portfolio chunks.")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

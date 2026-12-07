@@ -20,7 +20,14 @@ async def lifespan(app: FastAPI):
     await close_redis()
 
 
-app = FastAPI(title="FelChat API", version="1.0.0", lifespan=lifespan)
+from app.core.config import settings
+_prod = settings.ENVIRONMENT == "production"
+app = FastAPI(
+    title="FelChat API", version="1.0.0", lifespan=lifespan,
+    docs_url=None if _prod else "/docs",
+    redoc_url=None if _prod else "/redoc",
+    openapi_url=None if _prod else "/openapi.json",
+)
 
 app.include_router(auth_router)
 app.include_router(chat_router)
@@ -54,3 +61,26 @@ async def service_worker():
 @app.get("/.well-known/assetlinks.json")
 async def assetlinks():
     return FileResponse(str(BASE_DIR / "static" / "assetlinks.json"), media_type="application/json")
+
+
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
+    "font-src https://fonts.gstatic.com; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+)
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("Content-Security-Policy", CSP)
+    if settings.ENVIRONMENT == "production":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response

@@ -30,6 +30,7 @@ class Settings(BaseSettings):
                 break
         # asyncpg uses ssl=require, not sslmode=require (Neon/Supabase URLs)
         v = v.replace("sslmode=", "ssl=")
+        v = re.sub(r"\?channel_binding=[^&]*&", "?", v)
         v = re.sub(r"[&?]channel_binding=[^&]*", "", v)
         return v
 

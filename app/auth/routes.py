@@ -23,8 +23,8 @@ def set_auth_cookie(response: Response, token: str):
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 async def register(payload: RegisterIn, request: Request, response: Response, db: AsyncSession = Depends(get_db)):
     # Rate limit by IP address
-    client_ip = request.client.host
-    await check_rate_limit(f"auth:{client_ip}", limit=5, window=300)
+    client_ip = request.client.host if request.client else "unknown"
+    await check_rate_limit(f"auth:register:{client_ip}", limit=5, window=300)
     
     try:
         user = await create_user(db, payload.email, payload.password)
@@ -36,8 +36,8 @@ async def register(payload: RegisterIn, request: Request, response: Response, db
 
 @router.post("/login")
 async def login(payload: LoginIn, request: Request, response: Response, db: AsyncSession = Depends(get_db)):
-    client_ip = request.client.host
-    await check_rate_limit(f"auth:{client_ip}", limit=10, window=300)
+    client_ip = request.client.host if request.client else "unknown"
+    await check_rate_limit(f"auth:login:{client_ip}", limit=10, window=300)
     
     user = await authenticate(db, payload.email, payload.password)
     if not user:

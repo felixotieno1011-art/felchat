@@ -34,7 +34,8 @@ class GroqClient:
             if response.status_code >= 400:
                 raise LLMError(response.status_code, response.headers.get("retry-after"), response.text)
             choices = response.json().get("choices", [])
-            return choices[0]["message"]["content"] if choices else "No response generated."
+            content = choices[0]["message"].get("content") if choices else None
+            return content or "No response generated."
 
     # Streaming call (used by chat)
     async def stream_chat(self, messages: list[dict], web_search: bool = False):
