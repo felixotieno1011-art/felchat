@@ -1,3 +1,13 @@
+async function fetchRetry(url, opts, tries = 3) {
+    for (let i = 0; i < tries; i++) {
+        try { return await fetch(url, opts); }
+        catch (e) {
+            if (i === tries - 1) throw e;
+            await new Promise(r => setTimeout(r, 2000 * (i + 1)));
+        }
+    }
+}
+
 const chatInput = document.getElementById('chat-input');
 const btnSend = document.getElementById('btn-send');
 const chatMessages = document.getElementById('chat-messages');
@@ -70,7 +80,7 @@ async function sendMessage() {
     try {
         const historyToSend = conversationHistory.slice(-10, -1); 
 
-        const res = await fetch('/chat/message', {
+        const res = await fetchRetry('/chat/message', {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
@@ -117,7 +127,7 @@ async function sendMessage() {
 
     } catch (err) {
         if (chatMessages.contains(loadingRow)) chatMessages.removeChild(loadingRow);
-        appendMessage(`Network error: ${err.message}`, 'assistant', false);
+        appendMessage('Connection problem. Please check your internet and try again.', 'assistant', false);
     } finally {
         isGenerating = false;
         btnSend.disabled = false;
@@ -172,7 +182,7 @@ if (btnUpload) {
             appendMessage(`**Log Analysis:**\n\n${data.ai_analysis}`, 'assistant', true);
         } catch (err) {
             if (chatMessages.contains(loadingRow)) chatMessages.removeChild(loadingRow);
-            appendMessage(`Network error: ${err.message}`, 'assistant', false);
+            appendMessage('Connection problem. Please check your internet and try again.', 'assistant', false);
         }
         fileInput.value = ''; // FIX: Always reset
     });

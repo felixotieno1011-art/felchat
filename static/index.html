@@ -82,7 +82,7 @@
   .avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 15px; flex-shrink: 0; }
   .avatar.assistant { background: linear-gradient(135deg, #E4C65A, #B8860B); color: var(--ink); }
   .avatar.user { display: none; }
-  .message { padding: 11px 15px; border-radius: 18px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; min-width: 0; }
+  .message { padding: 11px 15px; border-radius: 18px; font-size: 15px; line-height: 1.6; overflow-wrap: break-word; word-break: normal; min-width: 0; }
   .message.assistant { background: #fff; border: 1px solid var(--line); border-top-left-radius: 5px; max-width: calc(100% - 40px); }
   .message.user { background: var(--ink); color: var(--gold-pale); border-top-right-radius: 5px; max-width: 82%; white-space: pre-wrap; }
   .message > * + * { margin-top: 10px; }
@@ -133,6 +133,10 @@
     .web-toggle { width: 42px; padding: 0; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) { .typing-dot { animation: none; } * { scroll-behavior: auto !important; } }
+
+  .message th, .message td { min-width: 110px; word-break: normal; overflow-wrap: break-word; }
+  .composer textarea { scrollbar-width: none; }
+  .composer textarea::-webkit-scrollbar { display: none; }
 </style>
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
@@ -216,7 +220,7 @@
 
     <footer class="chat-footer">
       <div class="composer">
-        <textarea id="chat-input" rows="1" placeholder="Ask about a CVE, a technique, or a log…" autocomplete="off" aria-label="Message"></textarea>
+        <textarea id="chat-input" rows="1" placeholder="Ask about a CVE or technique…" autocomplete="off" aria-label="Message"></textarea>
         <button id="web-toggle" type="button" class="web-toggle" aria-pressed="false" title="Search the web for current information">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 4 5.7 4 9s-1.4 6.3-4 9c-2.6-2.7-4-5.7-4-9s1.4-6.3 4-9z"/></svg>
           <span class="label">Search the web</span>
