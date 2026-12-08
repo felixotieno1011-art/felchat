@@ -99,3 +99,12 @@ async def refresh(response: Response, current_user: User = Depends(get_current_u
     await check_rate_limit(f"auth:refresh:{current_user.id}", limit=20, window=300)
     set_auth_cookie(response, create_access_token(subject=str(current_user.id)))
     return {"message": "Session refreshed"}
+
+
+@router.get("/_debug/ip")
+async def _debug_ip(request: Request):
+    return {
+        "xff": request.headers.get("x-forwarded-for"),
+        "client_host": request.client.host if request.client else None,
+        "resolved": get_client_ip(request),
+    }
