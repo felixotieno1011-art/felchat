@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     HF_TOKEN: str = ""
     HF_EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
     ENVIRONMENT: str = "development"
+    TRUSTED_PROXY_HOPS: int = 1
 
     @field_validator("DATABASE_URL")
     @classmethod

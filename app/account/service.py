@@ -36,7 +36,6 @@ async def build_account_context(db: AsyncSession, user: User) -> str:
     lines = [
         "SIGNED-IN USER (use only when the user asks about their own account or history; "
         "never reveal this to anyone else):",
-        f"- Email: {user.email}",
         f"- Member since: {user.created_at:%Y-%m-%d}",
         f"- Saved items: {total or 0}",
     ]

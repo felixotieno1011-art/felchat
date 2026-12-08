@@ -208,6 +208,7 @@ async function sendMessage(override) {
         if (!isError) {
             conversationHistory.push({ role: 'user', content: text });
             conversationHistory.push({ role: 'assistant', content: fullText });
+            saveConversation();
         }
     } catch (err) {
         botDiv.textContent = 'Connection problem. Please check your internet and try again.';
@@ -291,6 +292,7 @@ if (btnUpload) {
             scrollToBottom(true);
             announce('Log analysis complete');
             conversationHistory.push({ role: 'assistant', content: md });
+            saveConversation();
         } catch (err) {
             botDiv.textContent = 'Connection problem. Please check your internet and try again.';
         } finally {
@@ -300,8 +302,29 @@ if (btnUpload) {
     });
 }
 
+// ---------- Persist the conversation across reloads (this tab only) ----------
+const STORE_KEY = 'felchat-convo-v1';
+
+function saveConversation() {
+    try { sessionStorage.setItem(STORE_KEY, JSON.stringify(conversationHistory.slice(-40))); } catch (e) {}
+}
+
+window.restoreChat = () => {
+    if (conversationHistory.length || chatMessages.children.length) return;
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]');
+        if (!Array.isArray(saved)) return;
+        saved.forEach(m => {
+            if (m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string') {
+                appendMessage(m.content, m.role, true);
+            }
+        });
+    } catch (e) {}
+};
+
 // ---------- Session hooks (called from auth.js) ----------
 window.clearChatState = () => {
+    try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
     conversationHistory = [];
     chatMessages.innerHTML = '';
     chatInput.value = '';
@@ -315,3 +338,21 @@ window.restoreDraft = () => {
 };
 
 window.clearDraft = () => { pendingDraft = ''; };
+
+// ---------- Delete saved history (server side) ----------
+const btnClear = document.getElementById('btn-clear');
+if (btnClear) {
+    btnClear.addEventListener('click', async () => {
+        if (isGenerating) { alert('Please wait for the current reply to finish.'); return; }
+        if (!confirm('Delete your saved history from the server and clear this chat? This cannot be undone.')) return;
+        try {
+            const res = await fetch('/account/history', { method: 'DELETE', credentials: 'include' });
+            if (res.status === 401) { window.handleSessionExpired(); return; }
+            if (!res.ok) throw new Error('failed');
+            window.clearChatState();
+            alert('Your history was deleted.');
+        } catch (e) {
+            alert('Could not delete history. Please try again.');
+        }
+    });
+}

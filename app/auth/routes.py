@@ -5,6 +5,7 @@ from app.core.db import get_db
 from app.core.security import create_access_token, decode_access_token
 from app.core.config import settings
 from app.security.ratelimit import check_rate_limit
+from app.security.clientip import get_client_ip
 from app.security.token_revocation import revoke_token
 from app.auth.schemas import RegisterIn, LoginIn
 from app.auth.service import create_user, authenticate
@@ -23,7 +24,7 @@ def set_auth_cookie(response: Response, token: str):
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 async def register(payload: RegisterIn, request: Request, response: Response, db: AsyncSession = Depends(get_db)):
     # Rate limit by IP address
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     await check_rate_limit(f"auth:register:{client_ip}", limit=5, window=300)
     
     try:
@@ -36,7 +37,7 @@ async def register(payload: RegisterIn, request: Request, response: Response, db
 
 @router.post("/login")
 async def login(payload: LoginIn, request: Request, response: Response, db: AsyncSession = Depends(get_db)):
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     await check_rate_limit(f"auth:login:{client_ip}", limit=10, window=300)
     
     user = await authenticate(db, payload.email, payload.password)
@@ -89,3 +90,12 @@ async def logout(
 @router.get("/me")
 async def read_me(current_user: User = Depends(get_current_user)):
     return {"id": current_user.id, "email": current_user.email}
+
+
+@router.post("/refresh")
+async def refresh(response: Response, current_user: User = Depends(get_current_user)):
+    # The old token is not revoked: two open tabs refreshing at once would otherwise
+    # log each other out. It simply expires on its own within JWT_EXPIRE_MINUTES.
+    await check_rate_limit(f"auth:refresh:{current_user.id}", limit=20, window=300)
+    set_auth_cookie(response, create_access_token(subject=str(current_user.id)))
+    return {"message": "Session refreshed"}

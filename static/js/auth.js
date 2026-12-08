@@ -107,6 +107,7 @@ document.getElementById('btn-logout').addEventListener('click', async () => {
 function showChat() {
     authContainer.classList.add('hidden');
     chatContainer.classList.remove('hidden');
+    if (window.restoreChat) window.restoreChat();
     if (window.restoreDraft) window.restoreDraft();
 }
 
@@ -121,3 +122,25 @@ function showAuth() {
 
 // chat.js calls this on a 401
 window.handleSessionExpired = () => { showAuth(); };
+
+
+// ---------- Keep the session alive while the user is active ----------
+let lastActivity = Date.now();
+['keydown', 'pointerdown', 'touchstart'].forEach(ev =>
+    document.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
+
+async function refreshSession() {
+    if (chatContainer.classList.contains('hidden')) return;
+    try {
+        const res = await fetch('/auth/refresh', { method: 'POST', credentials: 'include' });
+        if (res.status === 401) window.handleSessionExpired();
+    } catch (e) { /* offline: try again next tick */ }
+}
+
+setInterval(() => {
+    if (Date.now() - lastActivity < 10 * 60 * 1000) refreshSession(); // idle users are allowed to expire
+}, 5 * 60 * 1000);
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshSession();
+});
